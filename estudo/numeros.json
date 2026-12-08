@@ -291,7 +291,15 @@
   "pct_mulheres_jan1_vs_resto": [
    8.4,
    8.3
-  ]
+  ],
+  "anos_jan1_acima_media": 30,
+  "anos_jan1_primeiro": 5,
+  "jan1_razao_min_mediana_max": [
+   1.22,
+   1.83,
+   2.86
+  ],
+  "anos_jan1_razao_ao_menos_1_7": 20
  },
  "sim_homens": {
   "total": 1345292,
@@ -536,7 +544,15 @@
   "madrugada_natal": 1074,
   "jan1_1996_2005": 101,
   "jan1_2006_2015": 97,
-  "jan1_2016_2025": 73
+  "jan1_2016_2025": 73,
+  "anos_jan1_acima_media": 30,
+  "anos_jan1_primeiro": 21,
+  "jan1_razao_min_mediana_max": [
+   1.42,
+   1.9,
+   2.3
+  ],
+  "anos_jan1_razao_ao_menos_1_7": 25
  },
  "sinan_total_nao_autoprov": 2566808,
  "sinan_pct_confiavel": 64,
@@ -615,7 +631,40 @@
     "jan1": 891,
     "media_dia": 506.6
    }
-  }
+  },
+  "virada_por_hora_2016_2024": {
+   "31dez": [
+    79,
+    69,
+    96,
+    94,
+    96,
+    126
+   ],
+   "1jan": [
+    202,
+    221,
+    242,
+    282,
+    226,
+    232
+   ],
+   "comum": [
+    100.4,
+    108.8,
+    131.6,
+    108.9,
+    116.6,
+    101.9,
+    96.4,
+    66.7,
+    58.6,
+    51.1,
+    41.9,
+    35.7
+   ]
+  },
+  "hora_cobertura_pct": 57
  },
  "sinan_mulheres_parceiro": {
   "n": 470515,
@@ -761,6 +810,12 @@
   ],
   "jan1_vs_domingo": 40,
   "alcool_dia_util": 48,
+  "alcool_sabado": 65,
+  "alcool_domingo_sem_feriado": 66,
+  "alcool_outros_feriados": 62,
+  "alcool_carnaval": 60,
+  "alcool_31dez": 64,
+  "alcool_n_informados_jan1": 2209,
   "janela": {
    "virada": 108.6,
    "comum": 55.78,

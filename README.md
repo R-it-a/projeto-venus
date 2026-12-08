@@ -6,7 +6,36 @@ Análise e visualização: **Rita Farias**
 
 ![](https://img.shields.io/badge/dados-SIM%2FDATASUS-b0465e) ![](https://img.shields.io/badge/licen%C3%A7a-MIT-555)
 
-## O que o vídeo mostra
+## Versão final (dezembro de 2026)
+
+| Arquivo | O que é |
+|---|---|
+| [`virada_final_stories.mp4`](virada_final_stories.mp4) | **O vídeo final.** Dois relógios das 18h às 6h: em cima a virada do ano, embaixo uma noite qualquer (média por noite, 2016–2025). Amarelo = mulher agredida (SINAN); vermelho = mulher assassinada (SIM). |
+| [`Projeto Venus - A virada do ano - resumo.pdf`](Projeto%20Venus%20-%20A%20virada%20do%20ano%20-%20resumo.pdf) | Resumo de 2 páginas: números, gráficos hora a hora, homens, ano a ano, método, revisão independente, ressalvas e frases para a imprensa |
+| `estudo/numeros_video.py` | Calcula **todos** os números do vídeo e do resumo, para mulheres e homens, e para com erro se algum número publicado mudar |
+| `relogio_final.py` | Gera o vídeo lendo só `estudo/numeros_video.json` |
+| `estudo/gera_resumo.py` | Gera o resumo (HTML para imprimir em PDF) |
+
+| Média por dia, 2016–2025 | 1º de janeiro | Dia qualquer |
+|---|---|---|
+| Mulheres assassinadas (SIM, CID-10 X85–Y09) | 20 (19,6) | 11 (10,97) |
+| Mulheres agredidas (SINAN, notificação em até 1 dia) | 659 (658,5) | 375 (375,1) |
+| Homens assassinados | 208 | 120,5 |
+| Homens agredidos | 260,4 | 161,7 |
+
+Na madrugada da virada (0h–6h) as agressões a mulheres registradas com hora são cerca de 4 vezes as de uma madrugada comum (164 × 41); antes da meia-noite as duas noites são parecidas (66 × 78). O pico do 1º de janeiro também aparece nos homens (+73% nas mortes, contra +79% nas mulheres). 2025 vem da pasta PRELIM do DATASUS nas duas bases.
+
+```bash
+python -I estudo/extrai_sim.py   <pasta_dbc_sim>   sim_oficial.parquet     # DOEXT16..25
+python -I estudo/extrai_sinan.py <pasta_dbc_sinan> sinan_oficial.parquet   # VIOLBR16..25
+python -I estudo/numeros_video.py sim_oficial.parquet sinan_oficial.parquet estudo/numeros_video.json
+python -I relogio_final.py estudo/numeros_video.json virada_final_stories.mp4
+python -I estudo/gera_resumo.py estudo/numeros_video.json resumo.html "$(cat estudo/revisao_independente.html)"
+```
+
+O que vem abaixo é o histórico do projeto (primeiro vídeo e estudo de novembro de 2026).
+
+## O que o primeiro vídeo mostra
 
 São dois relógios, que vão das 18h às 6h. Em cima fica a virada do ano (31/12 → 1/1), somando as viradas de 2006 a 2025. Embaixo fica uma noite comum, a média dos dias do ano na mesma base. Cada ponto é uma mulher morta por agressão.
 
@@ -24,8 +53,8 @@ O primeiro vídeo publicado está em [`virada_stories.mp4`](virada_stories.mp4).
 
 Depois do primeiro vídeo, os números foram refeitos **direto dos arquivos oficiais do DATASUS** e conferidos por uma auditoria independente. O estudo separa três coisas:
 
-- **A. Mortes de mulheres por agressão** (SIM, 1996–2025): o 1º de janeiro tem +94% em relação a um dia médio; o Natal, +53%. Com os homens acontece o mesmo (+90%).
-- **B. Agressões contra mulheres atendidas na saúde** (SINAN, 2016–2024): agressões de parceiro ou ex ficam em cerca do dobro no 1º de janeiro (+110%); suspeita de álcool do agressor em 75% dos casos informados, contra 48% num dia útil.
+- **A. Mortes de mulheres por agressão** (SIM, 1996–2025): somando os 30 anos, o 1º de janeiro tem +94% em relação a um dia médio; o Natal, +53%. O 1º de janeiro ficou acima da média em todos os anos, mas um ano isolado oscila muito. Com os homens acontece o mesmo (+90%).
+- **B. Agressões contra mulheres atendidas na saúde** (SINAN, 2016–2024): agressões de parceiro ou ex ficam em cerca do dobro no 1º de janeiro (+110%); suspeita de álcool do agressor em 75% dos casos informados, contra 66% nos domingos, 62% nos outros feriados e 48% nos dias úteis.
 - **C. Feminicídio** (Anuário Brasileiro de Segurança Pública 2026): não existe dado público de feminicídio por dia.
 
 | Arquivo | O que é |
@@ -61,7 +90,7 @@ Os scripts em `estudo/auditoria/` esperam os dados numa pasta `dados/`.
 - **Inclui meninas.** Os números cobrem todas as idades; 84% das vítimas tinham 18 anos ou mais. Contando só adultas, o 1º de janeiro tem +91%.
 - **É um piso.** Mortes violentas registradas como "intenção indeterminada" não entram na conta.
 - **A hora do óbito só existe a partir de 2006,** e falta em 17% a 37% dos registros, conforme o ano. Por isso os relógios usam 2006–2025 e mostram menos mortes do que de fato houve. É a hora do óbito, não a da agressão.
-- **Os anos recentes são preliminares.** 2025 e 2026 ainda devem subir com as atualizações do DATASUS. Mesmo variando o período, o excesso do 1º de janeiro fica entre +87% e +97%.
+- **Os anos recentes são preliminares.** 2025 e 2026 ainda devem subir com as atualizações do DATASUS. Sem 2025, o excesso do 1º de janeiro fica em +96%. Por década, ele vai de +108% (1996–2005) a +79% (2016–2025): o 1º de janeiro continua sendo o dia mais letal, mas a diferença diminuiu.
 - Os dados mostram **quando** essas mortes acontecem, não **por quê**.
 
 ## Como rodar

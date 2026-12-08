@@ -94,8 +94,27 @@ R["sim_mulheres"]["janela_2016_2024"] = janela(y, d9)
 R["sim_mulheres"]["pct_mulheres_jan1_vs_resto"] = [round(100 * (o[o.md == "01-01"].SEXO == "2").mean(), 1), round(100 * (o[o.md != "01-01"].SEXO == "2").mean(), 1)]
 xp = s[(s.CS_SEXO == "F") & s.par]
 R["sinan_mulheres_parceiro"]["jan1_ic_boot"] = boot(xp, 2016, 2024); R["sinan_mulheres_parceiro"]["jan1_vs_domingo"] = domingo(xp, dd, 9)
-util = (xp.d.dt.dayofweek < 5) & ~xp.md.isin(FER)
-R["sinan_mulheres_parceiro"]["alcool_dia_util"] = alc(xp[util])
+# feriados nacionais 2016-2024: fixos (20/11 so a partir de 2024) e moveis (Carnaval seg/ter, Sexta-feira Santa, Corpus Christi)
+PASCOA = {2016: "03-27", 2017: "04-16", 2018: "04-01", 2019: "04-21", 2020: "04-12", 2021: "04-04", 2022: "04-17", 2023: "04-09", 2024: "03-31"}
+CARN = {pd.Timestamp(f"{y}-{e}") + pd.Timedelta(days=k) for y, e in PASCOA.items() for k in (-48, -47)}
+MOV = CARN | {pd.Timestamp(f"{y}-{e}") + pd.Timedelta(days=k) for y, e in PASCOA.items() for k in (-2, 60)}
+FIXOS = {"04-21", "05-01", "09-07", "10-12", "11-02", "11-15"}
+outros_fer = (xp.md.isin(FIXOS) | ((xp.md == "11-20") & (xp.d.dt.year >= 2024)) | xp.d.isin(MOV))
+fer_all = outros_fer | xp.md.isin(["01-01", "12-25"]); dw_ = xp.d.dt.dayofweek
+util = (dw_ < 5) & ~fer_all
+P_ = R["sinan_mulheres_parceiro"]
+P_["alcool_dia_util"] = alc(xp[util]); P_["alcool_sabado"] = alc(xp[(dw_ == 5) & ~fer_all]); P_["alcool_domingo_sem_feriado"] = alc(xp[(dw_ == 6) & ~fer_all])
+P_["alcool_outros_feriados"] = alc(xp[outros_fer]); P_["alcool_carnaval"] = alc(xp[xp.d.isin(CARN)]); P_["alcool_31dez"] = alc(xp[xp.md == "12-31"])
+P_["alcool_n_informados_jan1"] = int(xp[xp.md == "01-01"].AUTOR_ALCO.isin(["1", "2"]).sum())
+# ano a ano no SIM: em quantos anos o 1/1 ficou acima da media e em quantos foi o dia com mais mortes
+for s_, lab_ in [("2", "mulheres"), ("1", "homens")]:
+    acima = primeiro = 0; razoes = []
+    for a_, g_ in o[o.SEXO == s_].groupby("ano"):
+        c_ = g_.md.value_counts(); j_ = c_.get("01-01", 0); r_ = j_ / (len(g_) / len(pd.date_range(f"{a_}-01-01", f"{a_}-12-31")))
+        razoes.append(r_); acima += r_ > 1; primeiro += (c_ > j_).sum() == 0
+    R["sim_" + lab_]["anos_jan1_acima_media"] = int(acima); R["sim_" + lab_]["anos_jan1_primeiro"] = int(primeiro)
+    R["sim_" + lab_]["jan1_razao_min_mediana_max"] = [round(min(razoes), 2), round(float(np.median(razoes)), 2), round(max(razoes), 2)]
+    R["sim_" + lab_]["anos_jan1_razao_ao_menos_1_7"] = int(sum(r >= 1.7 for r in razoes))
 R["sinan_mulheres_parceiro"]["janela"] = janela(xp, dd)
 R["sinan_mulheres_parceiro"]["hora_cobertura_jan1_pct"] = round(100 * xp[xp.md == "01-01"].h.notna().mean())
 f = s[s.CS_SEXO == "F"].copy(); f["id"] = pd.to_numeric(f.NU_IDADE_N, errors="coerce"); f["anos"] = np.where(f.id // 1000 == 4, f.id % 1000, np.where(f.id < 4000, 0, np.nan))
@@ -105,6 +124,11 @@ for lab, g in [("todas", f), ("adultas", f[f.anos >= 18])]:
         parceiro_pct=[round(100 * jan.par.mean(), 1), round(100 * resto.par.mean(), 1)])
 R["sinan_pct_mulheres_jan1_vs_resto"] = [round(100 * (s[s.md == "01-01"].CS_SEXO == "F").mean(), 1), round(100 * (s[s.md != "01-01"].CS_SEXO == "F").mean(), 1)]
 R["sinan_31dez_parceiro"] = exc(((xp.md == "12-31")).sum(), NYs, len(xp) / NDs)
+# SINAN, todas as agressoes contra mulheres, por hora (para o relogio v6)
+w = s[(s.CS_SEXO == "F") & s.h.notna()]; cm = w.groupby("h").size() / 365.25
+R["sinan_mulheres_todas"]["virada_por_hora_2016_2024"] = {"31dez": w[w.md == "12-31"].groupby("h").size().reindex(range(18, 24), fill_value=0).tolist(),
+    "1jan": w[w.md == "01-01"].groupby("h").size().reindex(range(6), fill_value=0).tolist(), "comum": cm.reindex(list(range(18, 24)) + list(range(6))).round(1).tolist()}
+R["sinan_mulheres_todas"]["hora_cobertura_pct"] = round(100 * len(w) / (s.CS_SEXO == "F").sum())
 # SIM no mesmo periodo do SINAN (para o relogio combinado)
 x=o[(o.SEXO=="2")&o.ano.between(2016,2024)&o.h.notna()]; cm=x.groupby("h").size()/365.25
 R["sim_mulheres_relogio_2016_2024"]={"31dez":x[x.md=="12-31"].groupby("h").size().reindex(range(18,24),fill_value=0).tolist(),"1jan":x[x.md=="01-01"].groupby("h").size().reindex(range(6),fill_value=0).tolist(),"comum":cm.reindex(list(range(18,24))+list(range(6))).round(1).tolist()}
